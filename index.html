@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Q-pid | 九大生 × 福岡女子学生 マッチングアプリ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --pink: #E91E63;
+      --pink-light: #FCE4EC;
+      --pink-mid: #F48FB1;
+      --white: #fff;
+      --bg: #fafafa;
+      --text: #1a1a1a;
+      --gray: #888;
+      --border: #f0f0f0;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Noto Sans JP', sans-serif;
+      background: var(--white);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* ナビ */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 32px;
+      height: 60px;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 26px;
+      letter-spacing: 3px;
+      color: var(--pink);
+    }
+    .nav-links {
+      display: flex;
+      gap: 28px;
+      list-style: none;
+    }
+    .nav-links a {
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      color: #666;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--pink); }
+
+    /* ヒーロー */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 100px 24px 80px;
+      background: linear-gradient(180deg, #fff 0%, var(--pink-light) 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -200px; left: 50%;
+      transform: translateX(-50%);
+      width: 800px; height: 800px;
+      background: radial-gradient(circle, rgba(233,30,99,0.06) 0%, transparent 65%);
+    }
+    .hero-badge {
+      display: inline-block;
+      background: var(--pink-light);
+      color: var(--pink);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      padding: 6px 18px;
+      border-radius: 50px;
+      margin-bottom: 32px;
+      animation: fadeUp 0.8s ease forwards;
+      opacity: 0;
+    }
+    .hero-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(80px, 18vw, 160px);
+      letter-spacing: 6px;
+      line-height: 1;
+      color: var(--pink);
+      margin-bottom: 8px;
+      animation: fadeUp 0.8s ease 0.1s forwards;
+      opacity: 0;
+    }
+    .hero-emoji {
+      font-size: clamp(32px, 6vw, 52px);
+      margin-bottom: 24px;
+      animation: fadeUp 0.8s ease 0.2s forwards;
+      opacity: 0;
+    }
+    .hero-catch {
+      font-size: clamp(18px, 3.5vw, 26px);
+      font-weight: 900;
+      line-height: 1.6;
+      margin-bottom: 16px;
+      color: var(--text);
+      animation: fadeUp 0.8s ease 0.3s forwards;
+      opacity: 0;
+    }
+    .hero-catch em {
+      font-style: normal;
+      color: var(--pink);
+    }
+    .hero-sub {
+      font-size: 13px;
+      color: var(--gray);
+      animation: fadeUp 0.8s ease 0.4s forwards;
+      opacity: 0;
+    }
+    .hero-scroll {
+      position: absolute;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      opacity: 0.3;
+      animation: bounce 2s ease-in-out infinite;
+    }
+    .hero-scroll span { font-size: 10px; letter-spacing: 3px; color: var(--pink); }
+    .hero-scroll::after {
+      content: '';
+      width: 1px;
+      height: 40px;
+      background: var(--pink);
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(8px); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* セクション共通 */
+    section { padding: 96px 24px; }
+    .section-inner { max-width: 960px; margin: 0 auto; }
+    .section-label {
+      font-size: 11px;
+      letter-spacing: 4px;
+      color: var(--pink);
+      font-weight: 700;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(36px, 6vw, 60px);
+      letter-spacing: 3px;
+      text-align: center;
+      margin-bottom: 56px;
+      color: var(--text);
+    }
+    .section-title span { color: var(--pink); }
+
+    /* 特徴 */
+    .features { background: var(--bg); }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+    .feature-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px 28px;
+      transition: box-shadow 0.3s, transform 0.3s;
+    }
+    .feature-card:hover {
+      box-shadow: 0 8px 32px rgba(233,30,99,0.1);
+      transform: translateY(-4px);
+    }
+    .feature-icon { font-size: 36px; margin-bottom: 16px; }
+    .feature-card h3 {
+      font-size: 16px;
+      font-weight: 900;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+    .feature-card p {
+      font-size: 13px;
+      color: var(--gray);
+      line-height: 1.8;
+    }
+
+    /* 使い方 */
+    .howto { background: var(--white); }
+    .steps {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      position: relative;
+    }
+    .steps::before {
+      content: '';
+      position: absolute;
+      top: 36px;
+      left: 10%; right: 10%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--pink-mid), transparent);
+    }
+    .step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      flex: 1;
+      min-width: 120px;
+      padding: 0 12px;
+    }
+    .step-num {
+      width: 72px; height: 72px;
+      border-radius: 50%;
+      border: 2px solid var(--pink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 28px;
+      color: var(--pink);
+      background: var(--white);
+      margin-bottom: 16px;
+      position: relative;
+      z-index: 1;
+    }
+    .step h3 { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+    .step p { font-size: 11px; color: var(--gray); }
+
+    /* 料金 */
+    .pricing { background: var(--bg); }
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    .price-card {
+      border-radius: 24px;
+      padding: 48px 32px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .price-card.female {
+      background: var(--white);
+      border: 1px solid var(--border);
+    }
+    .price-card.male {
+      background: linear-gradient(135deg, var(--pink-light), #fff);
+      border: 2px solid var(--pink);
+    }
+    .price-gender { font-size: 28px; margin-bottom: 12px; }
+    .price-label { font-size: 13px; color: var(--gray); margin-bottom: 20px; }
+    .price-amount {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 56px;
+      letter-spacing: 2px;
+      line-height: 1;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+    .price-card.male .price-amount { color: var(--pink); }
+    .price-note { font-size: 12px; color: var(--gray); }
+    .price-badge {
+      position: absolute;
+      top: 20px; right: 20px;
+      background: var(--pink);
+      color: var(--white);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 4px 12px;
+      border-radius: 50px;
+    }
+
+    /* 理念 */
+    .philosophy {
+      background: var(--white);
+      text-align: center;
+    }
+    .philosophy-quote {
+      font-size: clamp(18px, 3.5vw, 28px);
+      font-weight: 900;
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+    .philosophy-quote em { font-style: normal; color: var(--pink); }
+    .philosophy-mission {
+      font-size: 15px;
+      color: var(--gray);
+      max-width: 520px;
+      margin: 0 auto;
+      line-height: 2;
+    }
+    .philosophy-line {
+      width: 48px; height: 2px;
+      background: var(--pink);
+      margin: 0 auto 32px;
+    }
+
+    /* CTA */
+    .cta {
+      background: var(--pink-light);
+      text-align: center;
+      padding: 96px 24px;
+    }
+    .cta h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(36px, 6vw, 64px);
+      letter-spacing: 4px;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+    .cta p { font-size: 14px; color: var(--gray); margin-bottom: 40px; }
+    .cta-btn {
+      display: inline-block;
+      background: var(--pink);
+      color: var(--white);
+      text-decoration: none;
+      padding: 20px 64px;
+      font-size: 16px;
+      font-weight: 700;
+      border-radius: 50px;
+      letter-spacing: 1px;
+      box-shadow: 0 8px 32px rgba(233,30,99,0.3);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .cta-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 40px rgba(233,30,99,0.4);
+    }
+
+    /* フッター */
+    footer {
+      background: #fff;
+      padding: 48px 32px 32px;
+      border-top: 1px solid var(--border);
+    }
+    .footer-top {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+    .footer-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 28px;
+      letter-spacing: 4px;
+      color: var(--pink);
+    }
+    .footer-sns { display: flex; gap: 16px; }
+    .footer-sns a {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: #666;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      padding: 10px 20px;
+      border-radius: 50px;
+      transition: all 0.2s;
+    }
+    .footer-sns a:hover { border-color: var(--pink); color: var(--pink); }
+    .footer-links { display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; }
+    .footer-links a {
+      font-size: 12px;
+      color: #aaa;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .footer-links a:hover { color: var(--pink); }
+    .footer-bottom {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+    .footer-bottom p { font-size: 11px; color: #bbb; }
+
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .features-grid { grid-template-columns: 1fr; }
+      .pricing-grid { grid-template-columns: 1fr; max-width: 300px; }
+      .steps::before { display: none; }
+      .footer-sns { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ナビ -->
+  <nav>
+    <div class="nav-logo">Q-pid</div>
+    <ul class="nav-links">
+      <li><a href="#features">特徴</a></li>
+      <li><a href="#howto">使い方</a></li>
+      <li><a href="#pricing">料金</a></li>
+    </ul>
+  </nav>
+
+  <!-- ヒーロー -->
+  <div class="hero">
+    <div class="hero-badge">FUKUOKA STUDENT MATCHING APP</div>
+    <div class="hero-logo">Q-pid</div>
+    <div class="hero-emoji">💘</div>
+    <h1 class="hero-catch">
+      <em>九大生</em> × <em>福岡女子学生</em><br>
+      本気の出会いを、キャンパスから。
+    </h1>
+    <p class="hero-sub">学生証認証済み・完全本人確認・福岡限定</p>
+    <div class="hero-scroll"><span>SCROLL</span></div>
+  </div>
+
+  <!-- 特徴 -->
+  <section class="features" id="features">
+    <div class="section-inner">
+      <div class="section-label">FEATURES</div>
+      <div class="section-title">Q-pidが<span>選ばれる</span>理由</div>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🎓</div>
+          <h3>学生証認証で安心・安全</h3>
+          <p>全ユーザーが学生証による本人確認を必須。学生以外は一切登録不可。なりすましや業者を完全排除。</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📸</div>
+          <h3>顔写真はマッチング後に公開</h3>
+          <p>プロフィール写真はマッチング成立後に相手のみ公開。外見だけで判断されない中身重視のマッチング。</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📍</div>
+          <h3>福岡限定のローカルマッチング</h3>
+          <p>九州大学男子 × 福岡県内女子大生・専門学校生に絞ったマッチング。近くにいるから実際に会いやすい。</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🤖</div>
+          <h3>AIで価格破壊を実現</h3>
+          <p>大手の常識を覆す月額980円。AIを活用した運営効率化により、学生でも続けられる価格を実現。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 使い方 -->
+  <section class="howto" id="howto">
+    <div class="section-inner">
+      <div class="section-label">HOW TO USE</div>
+      <div class="section-title">使い方は<span>シンプル</span></div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">01</div>
+          <h3>登録</h3>
+          <p>メアドで<br>アカウント作成</p>
+        </div>
+        <div class="step">
+          <div class="step-num">02</div>
+          <h3>学生証認証</h3>
+          <p>写真を提出して<br>在籍確認</p>
+        </div>
+        <div class="step">
+          <div class="step-num">03</div>
+          <h3>プロフィール</h3>
+          <p>自己紹介を<br>入力する</p>
+        </div>
+        <div class="step">
+          <div class="step-num">04</div>
+          <h3>スワイプ</h3>
+          <p>気になる人に<br>いいね！</p>
+        </div>
+        <div class="step">
+          <div class="step-num">05</div>
+          <h3>マッチング</h3>
+          <p>お互いがいいねで<br>成立</p>
+        </div>
+        <div class="step">
+          <div class="step-num">06</div>
+          <h3>チャット</h3>
+          <p>トークを始めて<br>仲良くなろう</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 料金 -->
+  <section class="pricing" id="pricing">
+    <div class="section-inner">
+      <div class="section-label">PRICING</div>
+      <div class="section-title">シンプルな<span>料金</span></div>
+      <div class="pricing-grid">
+        <div class="price-card female">
+          <div class="price-gender">👩</div>
+          <div class="price-label">女性ユーザー</div>
+          <div class="price-amount">FREE</div>
+          <div class="price-note">全機能が永久無料</div>
+        </div>
+        <div class="price-card male">
+          <div class="price-badge">男性のみ</div>
+          <div class="price-gender">👨</div>
+          <div class="price-label">男性ユーザー（九大生）</div>
+          <div class="price-amount">¥980</div>
+          <div class="price-note">月額 / スワイプ・メッセージ無制限</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 理念 -->
+  <section class="philosophy" id="philosophy">
+    <div class="section-inner">
+      <div class="section-label">OUR MISSION</div>
+      <div class="philosophy-line"></div>
+      <div class="philosophy-quote">
+        「AIで、<em>出会いの価格破壊</em>を起こす。」
+      </div>
+      <div class="philosophy-mission">
+        高すぎるマッチングアプリの常識を壊し、テクノロジーで本物の出会いをすべての学生に届ける。お金の心配をせずに、大切な誰かと出会える世界をつくる。
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta">
+    <div class="section-inner">
+      <h2>事前登録受付中</h2>
+      <p>リリース前に登録して、最速でマッチングを始めよう。</p>
+      <a href="https://kishiyoshi1011.github.io/qpid-lp-/" class="cta-btn" target="_blank">📲 無料で事前登録する</a>
+    </div>
+  </section>
+
+  <!-- フッター -->
+  <footer>
+    <div class="footer-top">
+      <div class="footer-logo">Q-pid</div>
+      <div class="footer-sns">
+        <a href="https://www.instagram.com/qpid_match?igsh=MTRybjdteWR2cnpseg%3D%3D&utm_source=qr" target="_blank">📷 Instagram</a>
+        <a href="https://x.com/qpid_official?s=21" target="_blank">𝕏 Twitter / X</a>
+      </div>
+      <div class="footer-links">
+        <a href="#">プライバシーポリシー</a>
+        <a href="#">利用規約</a>
+        <a href="mailto:qpid.dev@gmail.com">お問い合わせ</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>運営：Q-pid運営事務局　qpid.dev@gmail.com</p>
+      <p>インターネット異性紹介事業届出済（届出番号：108-2026-488-1）</p>
+      <p>© 2026 Qpid. All rights reserved.</p>
+    </div>
+  </footer>
+
+</body>
+</html>
