@@ -61,6 +61,19 @@
       transition: color 0.2s;
     }
     .nav-links a:hover { color: var(--pink); }
+    .nav-sns { display: flex; gap: 12px; align-items: center; }
+    .nav-sns a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      text-decoration: none;
+      font-size: 15px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .nav-sns a:hover { border-color: var(--pink); transform: scale(1.1); }
 
     /* ヒーロー */
     .hero {
@@ -430,6 +443,10 @@
       <li><a href="#howto">使い方</a></li>
       <li><a href="#pricing">料金</a></li>
     </ul>
+    <div class="nav-sns">
+      <a href="https://www.instagram.com/qpid_match?igsh=MTRybjdteWR2cnpseg%3D%3D&utm_source=qr" target="_blank" title="Instagram">📷</a>
+      <a href="https://x.com/qpid_official?s=21" target="_blank" title="X (Twitter)">𝕏</a>
+    </div>
   </nav>
 
   <!-- ヒーロー -->
